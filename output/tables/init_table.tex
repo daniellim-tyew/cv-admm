@@ -1,0 +1,120 @@
+\begin{table}[H]
+	\centering
+	\footnotesize
+	\renewcommand{\arraystretch}{0.8}
+	\setlength{\tabcolsep}{2.5pt}
+	\setlength{\aboverulesep}{0.2ex}
+	\setlength{\belowrulesep}{0.3ex}
+	\makeatletter\long\def\@makecaption#1#2{\vskip\abovecaptionskip\sbox\@tempboxa{\footnotesize #1: #2}\ifdim\wd\@tempboxa>\hsize{\footnotesize #1: #2}\par\else\global\@minipagefalse\hb@xt@\hsize{\hfil\box\@tempboxa\hfil}\fi\vskip\belowcaptionskip}\makeatother
+	\caption{$\|\wh{\bSigma}_{(i)} - \wh{\bSigma}_{(j)}\|_F$, $p = 400$, $n = 100$, $\lambda = 0.1$. Below the diagonal \ncvadm, above the diagonal \cvadmm.}
+	\label{tab:init_pairwise}
+
+	\noindent
+	\begin{minipage}[t]{0.48\textwidth}
+	\centering
+	\textbf{Banded, Hard}\\[1pt]
+	\begin{tabular}{@{} l cccccc @{}}
+		\toprule
+		 & Sample & Rank & Huber & Median & $\ell_1$-ALM & Identity \\
+		\midrule
+		Sample &  & 0.002 & 0.001 & 0.004 & 0.002 & 0.003 \\
+		Rank & 4.722 &  & 0.002 & 0.004 & 0.003 & 0.003 \\
+		Huber & 3.391 & 4.495 &  & 0.004 & 0.002 & 0.003 \\
+		Median & 7.261 & 7.460 & 7.219 &  & 0.004 & 0.004 \\
+		$\ell_1$-ALM & 10.012 & 10.366 & 10.405 & 10.942 &  & 0.002 \\
+		Identity & 30.965 & 31.121 & 31.259 & 31.180 & 26.018 &  \\
+		\bottomrule
+	\end{tabular}
+\end{minipage}
+	\hfill
+	\begin{minipage}[t]{0.48\textwidth}
+	\centering
+	\textbf{Banded, SCAD}\\[1pt]
+	\begin{tabular}{@{} l cccccc @{}}
+		\toprule
+		 & Sample & Rank & Huber & Median & $\ell_1$-ALM & Identity \\
+		\midrule
+		Sample &  & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 \\
+		Rank & 0.173 &  & 0.000 & 0.000 & 0.000 & 0.000 \\
+		Huber & 0.055 & 0.154 &  & 0.000 & 0.000 & 0.000 \\
+		Median & 0.314 & 0.327 & 0.307 &  & 0.000 & 0.000 \\
+		$\ell_1$-ALM & 0.361 & 0.419 & 0.385 & 0.511 &  & 0.000 \\
+		Identity & 0.581 & 0.621 & 0.601 & 0.685 & 0.294 &  \\
+		\bottomrule
+	\end{tabular}
+\end{minipage}
+
+	\smallskip
+
+	\noindent
+	\begin{minipage}[t]{0.48\textwidth}
+	\centering
+	\textbf{AR(1), Hard}\\[1pt]
+	\begin{tabular}{@{} l cccccc @{}}
+		\toprule
+		 & Sample & Rank & Huber & Median & $\ell_1$-ALM & Identity \\
+		\midrule
+		Sample &  & 0.005 & 0.002 & 0.010 & 0.006 & 0.007 \\
+		Rank & 4.942 &  & 0.003 & 0.007 & 0.004 & 0.004 \\
+		Huber & 3.551 & 4.684 &  & 0.009 & 0.005 & 0.005 \\
+		Median & 7.515 & 7.718 & 7.485 &  & 0.006 & 0.006 \\
+		$\ell_1$-ALM & 10.663 & 10.841 & 10.992 & 10.816 &  & 0.003 \\
+		Identity & 24.452 & 24.572 & 24.688 & 24.280 & 20.331 &  \\
+		\bottomrule
+	\end{tabular}
+\end{minipage}
+	\hfill
+	\begin{minipage}[t]{0.48\textwidth}
+	\centering
+	\textbf{AR(1), SCAD}\\[1pt]
+	\begin{tabular}{@{} l cccccc @{}}
+		\toprule
+		 & Sample & Rank & Huber & Median & $\ell_1$-ALM & Identity \\
+		\midrule
+		Sample &  & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 \\
+		Rank & 0.173 &  & 0.000 & 0.000 & 0.000 & 0.000 \\
+		Huber & 0.053 & 0.154 &  & 0.000 & 0.000 & 0.000 \\
+		Median & 0.303 & 0.318 & 0.298 &  & 0.000 & 0.000 \\
+		$\ell_1$-ALM & 0.355 & 0.409 & 0.376 & 0.485 &  & 0.000 \\
+		Identity & 0.531 & 0.570 & 0.550 & 0.623 & 0.230 &  \\
+		\bottomrule
+	\end{tabular}
+\end{minipage}
+
+	\smallskip
+
+	\noindent
+	\begin{minipage}[t]{0.48\textwidth}
+	\centering
+	\textbf{Block, Hard}\\[1pt]
+	\begin{tabular}{@{} l cccccc @{}}
+		\toprule
+		 & Sample & Rank & Huber & Median & $\ell_1$-ALM & Identity \\
+		\midrule
+		Sample &  & 0.003 & 0.001 & 0.006 & 0.004 & 0.006 \\
+		Rank & 10.587 &  & 0.003 & 0.004 & 0.003 & 0.004 \\
+		Huber & 7.840 & 10.157 &  & 0.006 & 0.004 & 0.006 \\
+		Median & 14.568 & 14.858 & 14.596 &  & 0.004 & 0.004 \\
+		$\ell_1$-ALM & 18.093 & 18.372 & 19.033 & 17.734 &  & 0.003 \\
+		Identity & 19.265 & 19.506 & 20.187 & 18.637 & 7.157 &  \\
+		\bottomrule
+	\end{tabular}
+\end{minipage}
+	\hfill
+	\begin{minipage}[t]{0.48\textwidth}
+	\centering
+	\textbf{Block, SCAD}\\[1pt]
+	\begin{tabular}{@{} l cccccc @{}}
+		\toprule
+		 & Sample & Rank & Huber & Median & $\ell_1$-ALM & Identity \\
+		\midrule
+		Sample &  & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 \\
+		Rank & 0.160 &  & 0.000 & 0.000 & 0.000 & 0.000 \\
+		Huber & 0.049 & 0.143 &  & 0.000 & 0.000 & 0.000 \\
+		Median & 0.281 & 0.295 & 0.276 &  & 0.000 & 0.000 \\
+		$\ell_1$-ALM & 0.332 & 0.381 & 0.351 & 0.449 &  & 0.000 \\
+		Identity & 0.528 & 0.561 & 0.544 & 0.604 & 0.266 &  \\
+		\bottomrule
+	\end{tabular}
+\end{minipage}
+\end{table}

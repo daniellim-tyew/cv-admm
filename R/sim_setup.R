@@ -4,14 +4,13 @@ library(Matrix)
 
 # Helper Functions
 
-run_parallel <- function(X, f, n_cores = 1, rng_seed = NULL) {
+run_parallel <- function(X, f, n_cores = 1) {
   if (n_cores == 1) return(lapply(X, f))
   invisible(eapply(environment(f), force, all.names = TRUE))
   cl <- makeCluster(n_cores)
   on.exit(stopCluster(cl))
   clusterCall(cl, setwd, getwd())
   clusterEvalQ(cl, { source("R/thresholding.R"); source("R/cv_admm.R"); source("R/ncv_adm.R"); source("R/sim_setup.R") })
-  if (!is.null(rng_seed)) clusterSetRNGStream(cl, rng_seed)
   parLapply(cl, X, f)
 }
 
@@ -253,6 +252,7 @@ xval_sim <- function(type = "banded", p, n, n_rep = 100,
   n2 <- round(n / log(n)); n1 <- n - n2
 
   run_rep <- function(r) {
+    set.seed(seed + r)
     dat <- scale(rmvnorm(n, mean = rep(0, p), sigma = Sigma))
     S <- cov(dat)
     S_tr <- vector("list", 5); S_val <- vector("list", 5)
@@ -288,8 +288,7 @@ xval_sim <- function(type = "banded", p, n, n_rep = 100,
     do.call(rbind, rep_res)
   }
 
-  if (n_cores == 1) set.seed(seed)
-  df <- do.call(rbind, run_parallel(seq_len(n_rep), run_rep, n_cores, rng_seed = seed))
+  df <- do.call(rbind, run_parallel(seq_len(n_rep), run_rep, n_cores))
   agg <- aggregate(df[, c("frob_thr", "frob_pd", "spec_thr", "spec_pd", "frob_pd_thr", "lambda_xval", "thr_non_pd")],
                    by = df[, c("type", "p", "n", "rule")], FUN = mean)
   names(agg)[names(agg) == "thr_non_pd"] <- "prop_thr_non_pd"

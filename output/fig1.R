@@ -38,11 +38,11 @@ g <- ggplot(agg, aes(lambda, step, group = grp, color = series, linetype = serie
   labs(x = expression(lambda), y = expression(bar(paste("||", hat(Sigma)[lambda]^"+" - hat(Sigma)[lambda], "||"))[F]),
        color = NULL, linetype = NULL, linewidth = NULL) +
   theme_bw(base_size = 8, base_family = "serif") +
-  theme(legend.position = "top", legend.key.width = unit(2.8, "lines"), legend.margin = margin(0, 0, 0, 0),
+  theme(legend.position = "bottom", legend.key.width = unit(2.8, "lines"), legend.margin = margin(0, 0, 0, 0),
         strip.background = element_rect(fill = "grey93", color = "grey30", linewidth = 0.3),
         strip.text = element_text(face = "bold"), panel.grid.minor = element_blank(),
         panel.grid.major = element_line(color = "grey88", linewidth = 0.3),
         panel.border = element_rect(color = "grey30", fill = NA, linewidth = 0.4))
 
 dir.create("output/figures", showWarnings = FALSE, recursive = TRUE)
-ggsave("output/figures/fig1.png", g, width = 6.5, height = 4.1, dpi = 300)
+ggsave("output/figures/fig1.jpg", g, width = 6.5, height = 4.1, dpi = 300)

@@ -33,12 +33,15 @@ Package versions used to produce the tables and figures: mvtnorm 1.3.3, Matrix 1
 Run every script from the repository root. The saved results in `results/` regenerate every table and figure in a few minutes.
 
 ```bash
-Rscript output/init_table.R      # Table 2   -> output/tables/init_table.tex
-Rscript output/fig1.R            # Figure 1  -> output/figures/fig1.png
-Rscript output/fig2.R            # Figure 2  -> output/figures/fig2.png
-Rscript output/xval_table.R      # Table 3   -> output/tables/xval_table.tex
+Rscript output/init_table.R      # Table 1   -> output/tables/init_table.tex
+Rscript output/fig1.R            # Figure 1  -> output/figures/fig1.jpg
+Rscript output/table2.R          # Table 2   -> output/tables/table2.tex
+Rscript output/fig2.R            # Figure 2  -> output/figures/fig2.jpg
+Rscript output/table3.R          # Table 3   -> output/tables/table3.tex
+Rscript output/xval_table.R      # Table 4   -> output/tables/xval_table.tex
+Rscript output/table5.R          # Table 5   -> output/tables/table5.tex (run after rda_ge.R)
 Rscript output/truth_heatmaps.R  # true covariance models -> output/figures/heatmap_*.png
-Rscript output/rda_ge.R          # gene expression data -> output/figures/rda_ge_heatmaps.png
+Rscript output/rda_ge.R          # gene expression data -> output/figures/rda_ge_heatmaps.jpg
 ```
 
 The generated `.tex` tables use the manuscript's LaTeX macros (`\wh`, `\bSigma`, `\cvadmm`, `\ncvadm`) and are meant to be included in the manuscript.
@@ -59,13 +62,10 @@ They write `results/init_<type>.rds`, `results/fig1_fig2_<type>.rds`, and `resul
 
 The published results were computed on the Kodiak high-performance computing cluster at Baylor University, using one node with 48 cores and R 4.5.2. Each simulation took several hours per covariance model on 48 cores; serial runs take days.
 
-The initialization and Figure 1 and 2 simulations draw all data up front from a single seed, so their results do not depend on the number of cores. Small floating-point differences can arise across CPUs and linear algebra libraries.
+All three simulations are seeded so that their results do not depend on the number of cores. Small floating-point differences can arise across CPUs and linear algebra libraries.
 
 ## NCV-ADM implementation
 
-`R/ncv_adm.R` is an R translation of the MATLAB code released by Wen et al. (2016), "Positive definite estimation of large covariance matrix using generalized nonconvex penalties," available at https://github.com/FWen/Nonconvex-PDLCE. The translation follows their code line by line, including the penalty parameter schedule (rho starting at 1 and multiplied by 1.085 each iteration), the proximal weights (ck = dk = 0.1), the stopping rule, the iteration limits, and the l1-ALM warm start. Two differences from their code:
-
-- Loops over matrix columns are vectorized in R, which gives identical results.
-- Their simulation driver computes the sample covariance of the raw data, while here the data are standardized first, for both NCV-ADM and CV-ADMM, so both methods are compared on the same input.
+`R/ncv_adm.R` is an R translation of the MATLAB code released by Wen et al. (2016), "Positive definite estimation of large covariance matrix using generalized nonconvex penalties," available at https://github.com/FWen/Nonconvex-PDLCE. The translation follows their code line by line, including the penalty parameter schedule (rho starting at 1 and multiplied by 1.085 each iteration), the proximal weights (ck = dk = 0.1), the stopping rule, and the iteration limits
 
 Any errors in the translation are ours.

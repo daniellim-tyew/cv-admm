@@ -42,8 +42,8 @@ saveRDS(list(S = S, fits = fits, lambda_grid = lambda_grid, seed = 42), "results
 
 ord <- hclust(as.dist(1 - abs(S)))$order
 mats <- list("Sample covariance" = S,
-             "Raw hard" = fits$Hard$thr, "CV-ADMM hard" = fits$Hard$cv, "NCV-ADM hard" = fits$Hard$nc,
-             "Raw SCAD" = fits$SCAD$thr, "CV-ADMM SCAD" = fits$SCAD$cv, "NCV-ADM SCAD" = fits$SCAD$nc)
+             "Thresholded hard" = fits$Hard$thr, "CV-ADMM hard" = fits$Hard$cv, "NCV-ADM hard" = fits$Hard$nc,
+             "Thresholded SCAD" = fits$SCAD$thr, "CV-ADMM SCAD" = fits$SCAD$cv, "NCV-ADM SCAD" = fits$SCAD$nc)
 heat <- function(nm) {
   d <- as.data.frame(as.table(mats[[nm]][ord, ord])); names(d) <- c("row", "col", "value")
   d$row <- as.integer(d$row); d$col <- as.integer(d$col)
@@ -70,11 +70,11 @@ eig <- ggplot(eg[eg$k <= 30, ], aes(k, value, color = matrix, linetype = matrix)
   theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 9), legend.key.width = unit(2.4, "lines"),
         legend.text = element_text(size = 10), panel.grid.minor = element_blank())
 
-g <- (heat("Sample covariance") | heat("Raw hard") | heat("CV-ADMM hard") | heat("NCV-ADM hard")) /
-     (eig | heat("Raw SCAD") | heat("CV-ADMM SCAD") | heat("NCV-ADM SCAD")) +
+g <- (heat("Sample covariance") | heat("Thresholded hard") | heat("CV-ADMM hard") | heat("NCV-ADM hard")) /
+     (eig | heat("Thresholded SCAD") | heat("CV-ADMM SCAD") | heat("NCV-ADM SCAD")) +
   plot_layout(guides = "collect") &
   theme(legend.position = "bottom", legend.box = "horizontal", legend.text = element_text(size = 10))
 g <- g & guides(fill = guide_colorbar(barwidth = unit(12, "lines"), barheight = unit(0.8, "lines")))
 
 dir.create("output/figures", showWarnings = FALSE, recursive = TRUE)
-ggsave("output/figures/rda_ge_heatmaps.png", g, width = 11, height = 7, dpi = 200)
+ggsave("output/figures/rda_ge_heatmaps.jpg", g, width = 11, height = 7, dpi = 300)

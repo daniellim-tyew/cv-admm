@@ -1,0 +1,19 @@
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \makeatletter\long\def\@makecaption#1#2{\vskip\abovecaptionskip\sbox\@tempboxa{\footnotesize #1: #2}\ifdim\wd\@tempboxa>\hsize{\footnotesize #1: #2}\par\else\global\@minipagefalse\hb@xt@\hsize{\hfil\box\@tempboxa\hfil}\fi\vskip\belowcaptionskip}\makeatother
+  \caption{Estimates for the \texttt{geneExpression} data at the cross-validated $\lambda$, with entries counted among the 4950 off-diagonal pairs when their magnitude exceeds 0.01, $p = 100$, $n = 60$.}
+  \label{tab:rda}
+  \vspace{4mm}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l cccccc @{}}
+    \hline
+     & \multicolumn{3}{c}{Hard} & \multicolumn{3}{c}{SCAD} \\
+    \cline{2-4}\cline{5-7}
+     & $\wh{\bSigma}_{\lambda}$ & $\wh{\bSigma}^{\cvadmm}_{\lambda}$ & $\wh{\bSigma}^{\ncvadm}_{\lambda}$ & $\wh{\bSigma}_{\lambda}$ & $\wh{\bSigma}^{\cvadmm}_{\lambda}$ & $\wh{\bSigma}^{\ncvadm}_{\lambda}$ \\
+    \hline
+    Smallest eigenvalue & $-1.032$ & $0.001$ & $0.001$ & $-0.085$ & $0.001$ & $0.001$ \\
+    Distance from $\wh{\bSigma}_{\lambda}$ & -- & \textbf{3.21} & 7.92 & -- & \textbf{0.29} & 5.99 \\
+    Entries & 313 & 565 & 191 & 942 & 962 & 1456 \\
+    \hline
+  \end{tabular*}
+\end{table}

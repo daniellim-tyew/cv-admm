@@ -4,6 +4,11 @@ p_vals <- c(100, 400); n_vals <- c(100, 200, 400, 800)
 
 res <- lapply(models, function(t) do.call(rbind, lapply(readRDS(sprintf("results/xval_%s.rds", t)), `[[`, "results")))
 
+bold_min <- function(x, other) {
+  s <- sprintf("%.2f", x)
+  if (round(x, 2) < round(other, 2)) sprintf("\\textbf{%s}", s) else s
+}
+
 out <- c(
   "\\begin{table}[H]",
   "  \\centering",
@@ -13,7 +18,7 @@ out <- c(
   "  \\definecolor{thrcol}{RGB}{198,219,239}",
   "  \\definecolor{pdcol}{RGB}{245,235,215}",
   "  \\makeatletter\\long\\def\\@makecaption#1#2{\\vskip\\abovecaptionskip\\sbox\\@tempboxa{\\footnotesize #1: #2}\\ifdim\\wd\\@tempboxa>\\hsize{\\footnotesize #1: #2}\\par\\else\\global\\@minipagefalse\\hb@xt@\\hsize{\\hfil\\box\\@tempboxa\\hfil}\\fi\\vskip\\belowcaptionskip}\\makeatother",
-  "  \\caption{Average Frob.\\ (operator) norm loss at the cross-validation selected threshold, by model.}",
+  "  \\caption{Average Frobenius (operator) norm loss to $\\bSigma$ over 100 replications at the cross-validated $\\lambda$.}",
   "  \\label{tab:xval}",
   "  \\vspace{4mm}",
   sprintf("  \\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}} l l %s @{}}",
@@ -37,8 +42,8 @@ for (p in p_vals) {
       cells <- unlist(lapply(res, function(r) {
         row <- r[r$p == p & r$n == n & r$rule == ru, ]
         if (nrow(row) == 0) return(c("--", "--"))
-        c(sprintf("\\cellcolor{thrcol!%d}%.2f (%.2f)", shade, row$frob_thr, row$spec_thr),
-          sprintf("\\cellcolor{pdcol!%d}%.2f (%.2f)", shade, row$frob_pd, row$spec_pd))
+        c(sprintf("\\cellcolor{thrcol!%d}%s (%s)", shade, bold_min(row$frob_thr, row$frob_pd), bold_min(row$spec_thr, row$spec_pd)),
+          sprintf("\\cellcolor{pdcol!%d}%s (%s)", shade, bold_min(row$frob_pd, row$frob_thr), bold_min(row$spec_pd, row$spec_thr)))
       }))
       out <- c(out, sprintf("    %s & %s & %s \\\\", pn_col, rules[[ru]], paste(cells, collapse = " & ")))
       first <- FALSE

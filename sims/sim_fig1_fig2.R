@@ -24,7 +24,7 @@ for (i in starts) {
 
 # Determine max lambda which has at least one infeasible rep
 
-lambda_max <- max(runs[[1]]$reps$lambda[runs[[1]]$reps$thr_non_pd == 1])
+lambda_max <- max(runs[[1]]$reps$lambda[runs[[1]]$reps$thr_infeasible == 1])
 
 # Store results
 

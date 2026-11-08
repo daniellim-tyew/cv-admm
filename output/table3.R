@@ -9,7 +9,7 @@ for (t in names(models)) {
   x <- readRDS(sprintf("results/fig1_fig2_%s.rds", t))
   for (r in x$runs) {
     d <- r$reps
-    d <- d[d$thr_non_pd == 1, ]
+    d <- d[d$thr_infeasible == 1, ]
     rows[[length(rows) + 1]] <- data.frame(structure = t, rule = d$rule, lambda = d$lambda,
                                            method = r$method, start = r$start, delta = d$frob_thr - d$frob_pd)
   }

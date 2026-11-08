@@ -5,7 +5,7 @@ for (t in c("banded", "ar1", "block")) {
   x <- readRDS(sprintf("results/fig1_fig2_%s.rds", t))
   for (r in x$runs) {
     d <- r$reps
-    d <- d[d$thr_non_pd == 1, ]
+    d <- d[d$thr_infeasible == 1, ]
     d$rule <- ifelse(d$rule == "hard", "Hard", "SCAD")
     rows[[length(rows) + 1]] <- data.frame(structure = t, rule = d$rule, lambda = d$lambda,
                                            method = r$method, start = r$start, step = d$frob_pd_thr)

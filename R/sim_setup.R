@@ -18,6 +18,8 @@ run_parallel <- function(X, f, n_cores = 1) {
 
 is_pd <- function(M) all(eigen(M, only.values = TRUE)$values > 0)
 
+is_feasible <- function(M, epsilon) min(eigen(M, symmetric = TRUE, only.values = TRUE)$values) >= epsilon
+
 nearpd_dist <- function(M) {
   if (is_pd(M)) return(0)
   norm(M - as.matrix(nearPD(M, base.matrix = TRUE)$mat), "F")
@@ -189,7 +191,7 @@ grid_cv_admm <- function(type, p, n, n_rep = 100, lambda_seq,
       frob_thr = norm(thr - target, "F"), frob_pd = norm(est - target, "F"),
       spec_thr = norm(thr - target, "2"), spec_pd = norm(est - target, "2"),
       frob_pd_thr = norm(est - thr, "F"),
-      thr_non_pd = as.integer(!is_pd(thr))
+      thr_infeasible = as.integer(!is_feasible(thr, epsilon))
     )
     if (nearpd) out$frob_nearpd_thr <- nearpd_dist(thr)
     out
@@ -231,7 +233,7 @@ grid_ncv_adm <- function(type, p, n, n_rep = 100, lambda_seq,
       frob_thr = norm(thr - target, "F"), frob_pd = norm(pd - target, "F"),
       spec_thr = norm(thr - target, "2"), spec_pd = norm(pd - target, "2"),
       frob_pd_thr = norm(pd - thr, "F"),
-      thr_non_pd = as.integer(!is_pd(thr))
+      thr_infeasible = as.integer(!is_feasible(thr, epsilon))
     )
   }
   do.call(rbind, run_parallel(seq_len(nrow(grid)), run_cell, n_cores))
@@ -282,16 +284,16 @@ xval_sim <- function(type = "banded", p, n, n_rep = 100,
         frob_thr = norm(thr_fit - target, "F"), frob_pd = norm(pd_fit - target, "F"),
         spec_thr = norm(thr_fit - target, "2"), spec_pd = norm(pd_fit - target, "2"),
         frob_pd_thr = norm(pd_fit - thr_fit, "F"),
-        thr_non_pd = as.integer(!is_pd(thr_fit))
+        thr_infeasible = as.integer(!is_feasible(thr_fit, epsilon))
       )
     }
     do.call(rbind, rep_res)
   }
 
   df <- do.call(rbind, run_parallel(seq_len(n_rep), run_rep, n_cores))
-  agg <- aggregate(df[, c("frob_thr", "frob_pd", "spec_thr", "spec_pd", "frob_pd_thr", "lambda_xval", "thr_non_pd")],
+  agg <- aggregate(df[, c("frob_thr", "frob_pd", "spec_thr", "spec_pd", "frob_pd_thr", "lambda_xval", "thr_infeasible")],
                    by = df[, c("type", "p", "n", "rule")], FUN = mean)
-  names(agg)[names(agg) == "thr_non_pd"] <- "prop_thr_non_pd"
+  names(agg)[names(agg) == "thr_infeasible"] <- "prop_thr_infeasible"
   agg$n_rep <- n_rep
 
   list(meta = list(type = type, p = p, n = n, n_rep = n_rep, seed = seed, n_cores = n_cores,

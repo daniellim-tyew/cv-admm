@@ -2,7 +2,7 @@
   \centering
   \footnotesize
   \makeatletter\long\def\@makecaption#1#2{\vskip\abovecaptionskip\sbox\@tempboxa{\footnotesize #1: #2}\ifdim\wd\@tempboxa>\hsize{\footnotesize #1: #2}\par\else\global\@minipagefalse\hb@xt@\hsize{\hfil\box\@tempboxa\hfil}\fi\vskip\belowcaptionskip}\makeatother
-  \caption{Average $\bar\delta_\lambda$ over the $\lambda$ grid from Figure~\ref{fig:correction_direction}, $p = 400$, $n = 100$.}
+  \caption{Average $\bar\delta_\lambda$ over the $\lambda$ grid from Figure~\ref{fig:correction_direction}, $p = 400$, $n = 100$. Positive values indicate that enforcing the eigenvalue constraint reduces the estimation error. Bold indicates the largest average change among the two methods.}
   \label{tab:delta_summary}
   \vspace{4mm}
   \setlength{\tabcolsep}{1pt}
@@ -12,13 +12,13 @@
     \cline{2-4}\cline{5-7}
      & Banded & AR(1) & Block & Banded & AR(1) & Block \\
     \hline
-    \cvadmm, any start & 4.86 & 2.09 & 1.89 & $-0.14$ & $-0.32$ & $-0.19$ \\
     \ncvadm, $\wh{\bSigma}^{(0)}_1$ (rank-based) & $-1.74$ & 0.24 & 1.08 & $-3.21$ & $-4.31$ & $-2.23$ \\
     \ncvadm, $\wh{\bSigma}^{(0)}_2$ (Huber-type) & $-1.51$ & 0.42 & 1.39 & $-3.21$ & $-4.31$ & $-2.23$ \\
     \ncvadm, $\wh{\bSigma}^{(0)}_3$ (median-of-means) & $-1.68$ & 0.16 & 0.72 & $-3.22$ & $-4.32$ & $-2.23$ \\
     \ncvadm, $\wh{\bSigma}^{(0)}_4$ (sample) & $-1.76$ & 0.26 & 1.16 & $-3.21$ & $-4.31$ & $-2.22$ \\
     \ncvadm, $\wh{\bSigma}^{(0)}_5$ (identity) & $-13.98$ & $-6.41$ & $-4.91$ & $-3.06$ & $-4.12$ & $-2.05$ \\
     \ncvadm, $\wh{\bSigma}^{(0)}_6$ ($\ell_1$-ALM) & $-8.52$ & $-3.13$ & $-1.19$ & $-3.12$ & $-4.20$ & $-2.14$ \\
+    \textbf{\cvadmm, any start} & \textbf{4.86} & \textbf{2.09} & \textbf{1.89} & $\mathbf{-0.14}$ & $\mathbf{-0.32}$ & $\mathbf{-0.19}$ \\
     \hline
   \end{tabular*}
 \end{table}

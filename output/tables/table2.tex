@@ -2,9 +2,9 @@
   \centering
   \footnotesize
   \makeatletter\long\def\@makecaption#1#2{\vskip\abovecaptionskip\sbox\@tempboxa{\footnotesize #1: #2}\ifdim\wd\@tempboxa>\hsize{\footnotesize #1: #2}\par\else\global\@minipagefalse\hb@xt@\hsize{\hfil\box\@tempboxa\hfil}\fi\vskip\belowcaptionskip}\makeatother
-  \caption{Average $\|\wh{\bSigma}^{+}_{\lambda} - \wh{\bSigma}_{\lambda}\|_F$ over the $\lambda$ grid from Figure~\ref{fig:raw_to_pd_distance}, $p = 400$, $n = 100$.}
+  \caption{Average $\|\wh{\bSigma}^{\mathrm{GT}+}_{\lambda} - \wh{\bSigma}^{\mathrm{GT}}_{\lambda}\|_F$ over the $\lambda$ grid from Figure~\ref{fig:raw_to_pd_distance}, $p = 400$, $n = 100$. Bold indicates the smallest average distance among the two methods.}
   \label{tab:dev_summary}
-  \vspace{4mm}
+  \vspace{2mm}
   \setlength{\tabcolsep}{1pt}
   \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} l cccccc @{}}
     \hline
@@ -12,13 +12,13 @@
     \cline{2-4}\cline{5-7}
      & Banded & AR(1) & Block & Banded & AR(1) & Block \\
     \hline
-    \cvadmm, any start & 9.15 & 4.84 & 4.58 & 3.37 & 3.13 & 3.20 \\
     \ncvadm, $\wh{\bSigma}^{(0)}_1$ (rank-based) & 12.64 & 7.45 & 8.96 & 11.25 & 10.88 & 12.03 \\
     \ncvadm, $\wh{\bSigma}^{(0)}_2$ (Huber-type) & 11.94 & 6.43 & 6.99 & 11.25 & 10.87 & 12.03 \\
     \ncvadm, $\wh{\bSigma}^{(0)}_3$ (median-of-means) & 15.15 & 10.30 & 12.49 & 11.26 & 10.89 & 12.04 \\
     \ncvadm, $\wh{\bSigma}^{(0)}_4$ (sample) & 11.65 & 5.46 & 5.21 & 11.24 & 10.86 & 12.02 \\
     \ncvadm, $\wh{\bSigma}^{(0)}_5$ (identity) & 30.96 & 19.36 & 18.85 & 10.90 & 10.61 & 11.68 \\
     \ncvadm, $\wh{\bSigma}^{(0)}_6$ ($\ell_1$-ALM) & 23.97 & 14.18 & 13.06 & 11.02 & 10.68 & 11.78 \\
+    \textbf{\cvadmm, any start} & \textbf{9.15} & \textbf{4.84} & \textbf{4.58} & \textbf{3.37} & \textbf{3.13} & \textbf{3.20} \\
     \texttt{nearPD} bound & 5.62 & 2.61 & 2.65 & 1.84 & 1.70 & 1.81 \\
     \hline
   \end{tabular*}

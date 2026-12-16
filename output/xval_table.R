@@ -18,7 +18,7 @@ out <- c(
   "  \\definecolor{thrcol}{RGB}{198,219,239}",
   "  \\definecolor{pdcol}{RGB}{245,235,215}",
   "  \\makeatletter\\long\\def\\@makecaption#1#2{\\vskip\\abovecaptionskip\\sbox\\@tempboxa{\\footnotesize #1: #2}\\ifdim\\wd\\@tempboxa>\\hsize{\\footnotesize #1: #2}\\par\\else\\global\\@minipagefalse\\hb@xt@\\hsize{\\hfil\\box\\@tempboxa\\hfil}\\fi\\vskip\\belowcaptionskip}\\makeatother",
-  "  \\caption{Average Frobenius (operator) norm loss to $\\bSigma$ over 100 replications at the cross-validated $\\lambda$.}",
+  "  \\caption{Average Frobenius (operator) norm loss to $\\bSigma$ over 100 replications at the cross-validated $\\lambda$. Bold indicates the smaller loss of the two estimators under each norm.}",
   "  \\label{tab:xval}",
   "  \\vspace{4mm}",
   sprintf("  \\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}} l l %s @{}}",
@@ -27,7 +27,7 @@ out <- c(
   sprintf("     & & %s \\\\", paste(sprintf("\\multicolumn{2}{c}{%s}", names(models)), collapse = " & ")),
   paste0("    ", paste(sprintf("\\cline{%d-%d}", 3 + 2 * (seq_along(models) - 1), 4 + 2 * (seq_along(models) - 1)), collapse = "")),
   sprintf("    $p$, $n$ & Rule & %s \\\\",
-          paste(rep("$\\wh{\\bSigma}_{\\lambda}$ & $\\wh{\\bSigma}^{\\cvadmm}_{\\lambda}$", length(models)), collapse = " & ")),
+          paste(rep("$\\wh{\\bSigma}^{\\mathrm{GT}}_{\\lambda}$ & \\cvadmm", length(models)), collapse = " & ")),
   "    \\hline"
 )
 

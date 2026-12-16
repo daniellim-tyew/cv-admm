@@ -17,10 +17,19 @@ for (t in names(models)) {
 curves <- aggregate(delta ~ structure + rule + lambda + method + start, data = do.call(rbind, rows), FUN = mean)
 avg <- aggregate(delta ~ structure + rule + method + start, data = curves, FUN = mean)
 
-cell <- function(x) if (x < 0) sprintf("$%.2f$", x) else sprintf("%.2f", x)
+cell <- function(x, bold) {
+  if (x < 0) return(if (bold) sprintf("$\\mathbf{%.2f}$", x) else sprintf("$%.2f$", x))
+  if (bold) sprintf("\\textbf{%.2f}", x) else sprintf("%.2f", x)
+}
+# Bold the largest average change in each column
+col_max <- function(t, ru) max(round(avg$delta[avg$structure == t & avg$rule == ru], 2))
 row_tex <- function(label, method, start) {
-  cells <- unlist(lapply(names(rules), function(ru) sapply(names(models), function(t)
-    cell(avg$delta[avg$structure == t & avg$rule == ru & avg$method == method & avg$start == start]))))
+  vals <- unlist(lapply(names(rules), function(ru) sapply(names(models), function(t)
+    avg$delta[avg$structure == t & avg$rule == ru & avg$method == method & avg$start == start])))
+  maxes <- unlist(lapply(names(rules), function(ru) sapply(names(models), function(t) col_max(t, ru))))
+  is_max <- round(vals, 2) == maxes
+  cells <- mapply(cell, vals, is_max)
+  if (all(is_max)) label <- sprintf("\\textbf{%s}", label)
   sprintf("    %s & %s \\\\", label, paste(cells, collapse = " & "))
 }
 
@@ -29,7 +38,7 @@ out <- c(
   "  \\centering",
   "  \\footnotesize",
   "  \\makeatletter\\long\\def\\@makecaption#1#2{\\vskip\\abovecaptionskip\\sbox\\@tempboxa{\\footnotesize #1: #2}\\ifdim\\wd\\@tempboxa>\\hsize{\\footnotesize #1: #2}\\par\\else\\global\\@minipagefalse\\hb@xt@\\hsize{\\hfil\\box\\@tempboxa\\hfil}\\fi\\vskip\\belowcaptionskip}\\makeatother",
-  "  \\caption{Average $\\bar\\delta_\\lambda$ over the $\\lambda$ grid from Figure~\\ref{fig:correction_direction}, $p = 400$, $n = 100$.}",
+  "  \\caption{Average $\\bar\\delta_\\lambda$ over the $\\lambda$ grid from Figure~\\ref{fig:correction_direction}, $p = 400$, $n = 100$. Positive values indicate that enforcing the eigenvalue constraint reduces the estimation error. Bold indicates the largest average change among the two methods.}",
   "  \\label{tab:delta_summary}",
   "  \\vspace{4mm}",
   "  \\setlength{\\tabcolsep}{1pt}",
@@ -39,8 +48,8 @@ out <- c(
   "    \\cline{2-4}\\cline{5-7}",
   sprintf("     & %s & %s \\\\", paste(models, collapse = " & "), paste(models, collapse = " & ")),
   "    \\hline",
-  row_tex("\\cvadmm, any start", "CV-ADMM", "default"),
   unlist(lapply(names(starts), function(s) row_tex(paste0("\\ncvadm, ", starts[[s]]), "NCV-ADM", s))),
+  row_tex("\\cvadmm, any start", "CV-ADMM", "default"),
   "    \\hline",
   "  \\end{tabular*}",
   "\\end{table}"

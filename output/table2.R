@@ -20,9 +20,11 @@ for (t in names(models)) {
 curves <- aggregate(step ~ structure + rule + lambda + method + start, data = do.call(rbind, rows), FUN = mean)
 avg <- aggregate(step ~ structure + rule + method + start, data = curves, FUN = mean)
 
-row_tex <- function(label, method, start) {
+row_tex <- function(label, method, start, bold = FALSE) {
+  fmt <- if (bold) "\\textbf{%.2f}" else "%.2f"
+  if (bold) label <- sprintf("\\textbf{%s}", label)
   cells <- unlist(lapply(names(rules), function(ru) sapply(names(models), function(t)
-    sprintf("%.2f", avg$step[avg$structure == t & avg$rule == ru & avg$method == method & avg$start == start]))))
+    sprintf(fmt, avg$step[avg$structure == t & avg$rule == ru & avg$method == method & avg$start == start]))))
   sprintf("    %s & %s \\\\", label, paste(cells, collapse = " & "))
 }
 
@@ -31,9 +33,9 @@ out <- c(
   "  \\centering",
   "  \\footnotesize",
   "  \\makeatletter\\long\\def\\@makecaption#1#2{\\vskip\\abovecaptionskip\\sbox\\@tempboxa{\\footnotesize #1: #2}\\ifdim\\wd\\@tempboxa>\\hsize{\\footnotesize #1: #2}\\par\\else\\global\\@minipagefalse\\hb@xt@\\hsize{\\hfil\\box\\@tempboxa\\hfil}\\fi\\vskip\\belowcaptionskip}\\makeatother",
-  "  \\caption{Average $\\|\\wh{\\bSigma}^{+}_{\\lambda} - \\wh{\\bSigma}_{\\lambda}\\|_F$ over the $\\lambda$ grid from Figure~\\ref{fig:raw_to_pd_distance}, $p = 400$, $n = 100$.}",
+  "  \\caption{Average $\\|\\wh{\\bSigma}^{\\mathrm{GT}+}_{\\lambda} - \\wh{\\bSigma}^{\\mathrm{GT}}_{\\lambda}\\|_F$ over the $\\lambda$ grid from Figure~\\ref{fig:raw_to_pd_distance}, $p = 400$, $n = 100$. Bold indicates the smallest average distance among the two methods.}",
   "  \\label{tab:dev_summary}",
-  "  \\vspace{4mm}",
+  "  \\vspace{2mm}",
   "  \\setlength{\\tabcolsep}{1pt}",
   "  \\begin{tabular*}{\\textwidth}{@{\\extracolsep{\\fill}} l cccccc @{}}",
   "    \\hline",
@@ -41,8 +43,8 @@ out <- c(
   "    \\cline{2-4}\\cline{5-7}",
   sprintf("     & %s & %s \\\\", paste(models, collapse = " & "), paste(models, collapse = " & ")),
   "    \\hline",
-  row_tex("\\cvadmm, any start", "CV-ADMM", "default"),
   unlist(lapply(names(starts), function(s) row_tex(paste0("\\ncvadm, ", starts[[s]]), "NCV-ADM", s))),
+  row_tex("\\cvadmm, any start", "CV-ADMM", "default", bold = TRUE),
   row_tex("\\texttt{nearPD} bound", "nearPD", "nearPD"),
   "    \\hline",
   "  \\end{tabular*}",

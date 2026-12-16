@@ -44,14 +44,18 @@ ord <- hclust(as.dist(1 - abs(S)))$order
 mats <- list("Sample covariance" = S,
              "Thresholded hard" = fits$Hard$thr, "CV-ADMM hard" = fits$Hard$cv, "NCV-ADM hard" = fits$Hard$nc,
              "Thresholded SCAD" = fits$SCAD$thr, "CV-ADMM SCAD" = fits$SCAD$cv, "NCV-ADM SCAD" = fits$SCAD$nc)
+lab_of <- function(nm) {
+  m <- if (startsWith(nm, "NCV-ADM")) "NonconvexGT+" else if (startsWith(nm, "CV-ADMM")) "ConvexGT+" else return(nm)
+  sprintf("<span style='font-family:mono'>%s</span>%s", m, sub("^N?CV-ADMM?", "", nm))
+}
 heat <- function(nm) {
   d <- as.data.frame(as.table(mats[[nm]][ord, ord])); names(d) <- c("row", "col", "value")
   d$row <- as.integer(d$row); d$col <- as.integer(d$col)
   ggplot(d, aes(col, -row, fill = value)) + geom_raster() + coord_fixed() +
     scale_fill_gradient2(low = "#2166AC", mid = "white", high = "#B2182B", midpoint = 0,
                          limits = c(-1, 1), oob = squish, name = NULL) +
-    labs(title = nm) + theme_void(base_size = 9, base_family = "serif") +
-    theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 9),
+    labs(title = lab_of(nm)) + theme_void(base_size = 9, base_family = "serif") +
+    theme(plot.title = ggtext::element_markdown(hjust = 0.5, face = "bold", size = 9),
           panel.border = element_rect(fill = NA, color = "grey40"))
 }
 
@@ -62,11 +66,14 @@ eg <- do.call(rbind, lapply(names(mats), function(nm) {
 eg$matrix <- factor(eg$matrix, levels = names(mats))
 eig <- ggplot(eg[eg$k <= 30, ], aes(k, value, color = matrix, linetype = matrix)) +
   geom_hline(yintercept = 0, color = "grey50", linewidth = 0.3) + geom_line(linewidth = 0.5) +
-  scale_color_manual(values = c("grey35", "#eb6834", "#2a78d6", "#4a3aa7", "#eb6834", "#2a78d6", "#4a3aa7")) +
-  scale_linetype_manual(values = c("dotted", "solid", "solid", "solid", "22", "22", "22")) +
+  scale_color_manual(values = c("grey35", "#eb6834", "#2a78d6", "#4a3aa7", "#eb6834", "#2a78d6", "#4a3aa7"),
+                     labels = sapply(names(mats), lab_of)) +
+  scale_linetype_manual(values = c("dotted", "solid", "solid", "solid", "22", "22", "22"),
+                        labels = sapply(names(mats), lab_of)) +
   labs(title = "Smallest 30 eigenvalues", x = NULL, y = NULL, color = NULL, linetype = NULL) +
   theme_bw(base_size = 8, base_family = "serif") +
-  guides(color = guide_legend(nrow = 2, byrow = TRUE)) +
+  guides(color = guide_legend(nrow = 2, byrow = TRUE, theme = theme(legend.text = ggtext::element_markdown(size = 10))),
+         linetype = guide_legend(nrow = 2, byrow = TRUE, theme = theme(legend.text = ggtext::element_markdown(size = 10)))) +
   theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 9), legend.key.width = unit(2.4, "lines"),
         legend.text = element_text(size = 10), panel.grid.minor = element_blank())
 

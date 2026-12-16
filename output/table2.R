@@ -12,7 +12,7 @@ for (t in names(models)) {
     d <- d[d$thr_infeasible == 1, ]
     rows[[length(rows) + 1]] <- data.frame(structure = t, rule = d$rule, lambda = d$lambda,
                                            method = r$method, start = r$start, step = d$frob_pd_thr)
-    if (r$method == "CV-ADMM" && r$start == "default")
+    if (r$method == "ConvexGT+" && r$start == "default")
       rows[[length(rows) + 1]] <- data.frame(structure = t, rule = d$rule, lambda = d$lambda,
                                              method = "nearPD", start = "nearPD", step = d$frob_nearpd_thr)
   }
@@ -43,8 +43,8 @@ out <- c(
   "    \\cline{2-4}\\cline{5-7}",
   sprintf("     & %s & %s \\\\", paste(models, collapse = " & "), paste(models, collapse = " & ")),
   "    \\hline",
-  unlist(lapply(names(starts), function(s) row_tex(paste0("\\ncvadm, ", starts[[s]]), "NCV-ADM", s))),
-  row_tex("\\cvadmm, any start", "CV-ADMM", "default", bold = TRUE),
+  unlist(lapply(names(starts), function(s) row_tex(paste0("\\ncvgt, ", starts[[s]]), "NonconvexGT+", s))),
+  row_tex("\\cgt, any start", "ConvexGT+", "default", bold = TRUE),
   row_tex("\\texttt{nearPD} bound", "nearPD", "nearPD"),
   "    \\hline",
   "  \\end{tabular*}",

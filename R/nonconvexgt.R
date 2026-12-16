@@ -37,10 +37,10 @@ l1_alm <- function(S, lambda, epsilon, X0 = NULL, max_iter = 200, tol = 1e-7) {
   from_corr(X, cs$std)
 }
 
-# NCV-ADM Algorithm
+# NonconvexGT+ Algorithm
 
-ncv_adm <- function(S, penalty = c("SCAD", "hard"), lambda, epsilon,
-                    X0 = NULL, max_iter = 400, tol = 1e-7, scad_a = 3.7) {
+nonconvexgt <- function(S, penalty = c("SCAD", "hard"), lambda, epsilon,
+                        X0 = NULL, max_iter = 400, tol = 1e-7, scad_a = 3.7) {
   penalty <- match.arg(penalty)
   n <- nrow(S)
   cs <- to_corr(S); S <- cs$S

@@ -9,7 +9,7 @@ for (t in c("banded", "ar1", "block")) {
     d$rule <- ifelse(d$rule == "hard", "Hard", "SCAD")
     rows[[length(rows) + 1]] <- data.frame(structure = t, rule = d$rule, lambda = d$lambda,
                                            method = r$method, start = r$start, step = d$frob_pd_thr)
-    if (r$method == "CV-ADMM" && r$start == "default")
+    if (r$method == "ConvexGT+" && r$start == "default")
       rows[[length(rows) + 1]] <- data.frame(structure = t, rule = d$rule, lambda = d$lambda,
                                              method = "nearPD", start = "nearPD", step = d$frob_nearpd_thr)
   }
@@ -17,14 +17,16 @@ for (t in c("banded", "ar1", "block")) {
 agg <- aggregate(step ~ structure + rule + lambda + method + start, data = do.call(rbind, rows), FUN = mean)
 agg$structure <- factor(agg$structure, levels = c("banded", "ar1", "block"), labels = c("Banded", "AR(1)", "Block"))
 
-agg <- agg[!(agg$method == "CV-ADMM" & agg$start != "default"), ]
+agg <- agg[!(agg$method == "ConvexGT+" & agg$start != "default"), ]
 start_lab <- c(default = "\u2113\u2081-ALM", sample = "sample", rank = "rank", huber = "Huber", median = "median", identity = "identity")
 agg$series <- with(agg, ifelse(method == "nearPD", "nearPD bound",
-                        ifelse(method == "CV-ADMM", "CV-ADMM, any start", paste0("NCV-ADM, ", start_lab[start]))))
-lev <- c("CV-ADMM, any start", paste0("NCV-ADM, ", start_lab), "nearPD bound")
+                        ifelse(method == "ConvexGT+", "ConvexGT+, any start", paste0("NonconvexGT+, ", start_lab[start]))))
+lev <- c("ConvexGT+, any start", paste0("NonconvexGT+, ", start_lab), "nearPD bound")
 agg$series <- factor(agg$series, levels = lev)
 agg$grp <- paste(agg$method, agg$start)
-agg <- agg[order(agg$series == "CV-ADMM, any start"), ]
+# nearPD drawn above NonconvexGT+
+agg$grp <- factor(agg$grp, levels = c(sort(unique(agg$grp[agg$method != "nearPD"])), "nearPD nearPD"))
+agg <- agg[order(agg$series == "ConvexGT+, any start"), ]
 
 cols <- c("#2a78d6", "#eb6834", "#199e70", "#c98500", "#d55181", "#008300", "#4a3aa7", "grey35")
 lt <- c("solid", "solid", "44", "dotdash", "longdash", "twodash", "11", "22")

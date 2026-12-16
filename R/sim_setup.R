@@ -10,7 +10,7 @@ run_parallel <- function(X, f, n_cores = 1) {
   cl <- makeCluster(n_cores)
   on.exit(stopCluster(cl))
   clusterCall(cl, setwd, getwd())
-  clusterEvalQ(cl, { source("R/thresholding.R"); source("R/cv_admm.R"); source("R/ncv_adm.R"); source("R/sim_setup.R") })
+  clusterEvalQ(cl, { source("R/thresholding.R"); source("R/convexgt.R"); source("R/nonconvexgt.R"); source("R/sim_setup.R") })
   parLapply(cl, X, f)
 }
 
@@ -107,7 +107,7 @@ start_matrix <- function(X, start = c("default", "sample", "rank", "huber", "med
          median = est_median(X), identity = diag(ncol(X)))
 }
 
-# Table 2, Initialization Metrics
+# Table 1, Initialization Metrics
 
 init_sim <- function(type, p = 400, n = 100, n_rep = 100, lambda = 0.1, epsilon = 1e-3,
                      max_iter = 5000, seed = 42, n_cores = 1) {
@@ -117,7 +117,7 @@ init_sim <- function(type, p = 400, n = 100, n_rep = 100, lambda = 0.1, epsilon 
   X_list <- lapply(seq_len(n_rep), function(r) scale(rmvnorm(n, rep(0, p), Sigma)))
   S_list <- lapply(X_list, cov)
 
-  tasks <- expand.grid(rep = seq_len(n_rep), rule = c("hard", "SCAD"), method = c("CV-ADMM", "NCV-ADM"),
+  tasks <- expand.grid(rep = seq_len(n_rep), rule = c("hard", "SCAD"), method = c("ConvexGT+", "NonconvexGT+"),
                        stringsAsFactors = FALSE)
 
   run_task <- function(i) {
@@ -126,11 +126,11 @@ init_sim <- function(type, p = 400, n = 100, n_rep = 100, lambda = 0.1, epsilon 
     st <- list(Sample = S, Rank = est_rank(X), Huber = est_huber(X), Median = est_median(X),
                L1ALM = l1_alm(S, lambda, epsilon), Identity = diag(p))
     fits <- lapply(st, function(x0) {
-      f <- if (method == "CV-ADMM") {
-        cv_admm(S, thresh = thresh_rules[[rule]], lambda = lambda, rho = 1, epsilon = epsilon,
-                tol = 1e-7, max_iter = max_iter, init = x0)
+      f <- if (method == "ConvexGT+") {
+        convexgt(S, thresh = thresh_rules[[rule]], lambda = lambda, rho = 1, epsilon = epsilon,
+                 tol = 1e-7, max_iter = max_iter, init = x0)
       } else {
-        ncv_adm(S, penalty = rule, lambda = lambda, epsilon = epsilon, max_iter = max_iter, X0 = x0)
+        nonconvexgt(S, penalty = rule, lambda = lambda, epsilon = epsilon, max_iter = max_iter, X0 = x0)
       }
       list(fit = f, iter = attr(f, "iter"), conv = attr(f, "converged"))
     })
@@ -150,9 +150,9 @@ init_sim <- function(type, p = 400, n = 100, n_rep = 100, lambda = 0.1, epsilon 
        status = do.call(rbind, lapply(res, `[[`, "status")))
 }
 
-# Figure 1 and 2, Distance Metrics
+# Figures 1 and 2, Tables 2 and 3, Distance Metrics
 
-grid_cv_admm <- function(type, p, n, n_rep = 100, lambda_seq,
+grid_convexgt <- function(type, p, n, n_rep = 100, lambda_seq,
                           rules = c("hard", "SCAD"), seed = 42, n_cores = 1,
                           tol = 1e-7, max_iter = 10000,
                           epsilon = 1e-3, start = "default", nearpd = FALSE) {
@@ -182,9 +182,9 @@ grid_cv_admm <- function(type, p, n, n_rep = 100, lambda_seq,
 
     thr <- fn(S, lam)
     diag(thr) <- diag(S)
-    est <- cv_admm(S, thresh = fn, lambda = lam,
-                   rho = 1, epsilon = epsilon, tol = tol, max_iter = max_iter,
-                   init = start_list[[r]])
+    est <- convexgt(S, thresh = fn, lambda = lam,
+                    rho = 1, epsilon = epsilon, tol = tol, max_iter = max_iter,
+                    init = start_list[[r]])
 
     out <- data.frame(
       type = type, p = p, n = n, rep = r, seed = seed, rule = rule, lambda = lam, start = start,
@@ -200,9 +200,9 @@ grid_cv_admm <- function(type, p, n, n_rep = 100, lambda_seq,
   do.call(rbind, run_parallel(seq_len(nrow(grid)), run_cell, n_cores))
 }
 
-grid_ncv_adm <- function(type, p, n, n_rep = 100, lambda_seq,
-                          rules = c("SCAD", "hard"), epsilon = 1e-3, seed = 42,
-                          n_cores = 1, start = "default") {
+grid_nonconvexgt <- function(type, p, n, n_rep = 100, lambda_seq,
+                             rules = c("SCAD", "hard"), epsilon = 1e-3, seed = 42,
+                             n_cores = 1, start = "default") {
 
   set.seed(seed)
   Sigma <- make_sigma(type, p)
@@ -226,7 +226,7 @@ grid_ncv_adm <- function(type, p, n, n_rep = 100, lambda_seq,
     lam <- grid$lambda[i]
     thr <- thresh_rules[[rule]](S, lam); diag(thr) <- diag(S)
     X0 <- if (is.null(start_list[[grid$rep[i]]])) l1_alm(S, lam, epsilon) else start_list[[grid$rep[i]]]
-    pd <- ncv_adm(S, penalty = rule, lambda = lam, epsilon = epsilon, X0 = X0)
+    pd <- nonconvexgt(S, penalty = rule, lambda = lam, epsilon = epsilon, X0 = X0)
 
     data.frame(
       type = type, p = p, n = n, rep = grid$rep[i], seed = seed, rule = rule, lambda = lam, start = start,
@@ -239,7 +239,7 @@ grid_ncv_adm <- function(type, p, n, n_rep = 100, lambda_seq,
   do.call(rbind, run_parallel(seq_len(nrow(grid)), run_cell, n_cores))
 }
 
-# Table 3, Cross Validation
+# Table 4, Cross Validation
 
 xval_sim <- function(type = "banded", p, n, n_rep = 100,
                    lambda_grid = 10^(seq(log10(1e-3), log10(1), length.out = 15)),
@@ -277,8 +277,8 @@ xval_sim <- function(type = "banded", p, n, n_rep = 100,
       }
       lam <- lambda_grid[which.min(xval_err)]
       thr_fit <- fn(S, lam); diag(thr_fit) <- diag(S)
-      pd_fit <- cv_admm(S, thresh = fn, lambda = lam, rho = 1, epsilon = epsilon,
-                        tol = tol, max_iter = max_iter)
+      pd_fit <- convexgt(S, thresh = fn, lambda = lam, rho = 1, epsilon = epsilon,
+                         tol = tol, max_iter = max_iter)
       rep_res[[ri]] <- data.frame(
         type = type, p = p, n = n, rep = r, seed = seed, rule = rule, lambda_xval = lam,
         frob_thr = norm(thr_fit - target, "F"), frob_pd = norm(pd_fit - target, "F"),

@@ -4,16 +4,16 @@ types <- c(banded = "Banded", ar1 = "AR(1)", block = "Block")
 rules <- c(hard = "Hard", SCAD = "SCAD")
 
 panel <- function(x, ru) {
-  st <- x$status[x$status$rule == ru & x$status$method == "CV-ADMM", ]
+  st <- x$status[x$status$rule == ru & x$status$method == "ConvexGT+", ]
   inf <- unique(st$rep[st$iter > 0])
   pr <- x$pairs[x$pairs$rule == ru & x$pairs$rep %in% inf, ]
   m <- matrix(NA, 6, 6, dimnames = list(starts, starts))
-  for (meth in c("CV-ADMM", "NCV-ADM")) {
+  for (meth in c("ConvexGT+", "NonconvexGT+")) {
     a <- aggregate(dist ~ start_i + start_j, data = pr[pr$method == meth, ], FUN = mean)
     for (k in seq_len(nrow(a))) {
       i <- match(a$start_i[k], starts); j <- match(a$start_j[k], starts)
       lo <- max(i, j); hi <- min(i, j)
-      if (meth == "NCV-ADM") m[lo, hi] <- a$dist[k] else m[hi, lo] <- a$dist[k]
+      if (meth == "NonconvexGT+") m[lo, hi] <- a$dist[k] else m[hi, lo] <- a$dist[k]
     }
   }
   list(m = m, n_inf = length(inf))
@@ -31,9 +31,9 @@ panel_tex <- function(title, m) {
 }
 
 out <- c("\\begin{table}[H]", "\t\\centering", "\t\\footnotesize", "\t\\renewcommand{\\arraystretch}{0.8}",
-         "\t\\setlength{\\tabcolsep}{2.5pt}", "\t\\setlength{\\aboverulesep}{0.2ex}", "\t\\setlength{\\belowrulesep}{0.3ex}",
+         "\t\\setlength{\\tabcolsep}{1.5pt}", "\t\\setlength{\\aboverulesep}{0.2ex}", "\t\\setlength{\\belowrulesep}{0.3ex}",
          "\t\\makeatletter\\long\\def\\@makecaption#1#2{\\vskip\\abovecaptionskip\\sbox\\@tempboxa{\\footnotesize #1: #2}\\ifdim\\wd\\@tempboxa>\\hsize{\\footnotesize #1: #2}\\par\\else\\global\\@minipagefalse\\hb@xt@\\hsize{\\hfil\\box\\@tempboxa\\hfil}\\fi\\vskip\\belowcaptionskip}\\makeatother",
-         "\t\\caption{$\\|\\wh{\\bSigma}_{(i)} - \\wh{\\bSigma}_{(j)}\\|_F$, $p = 400$, $n = 100$, $\\lambda = 0.1$. Below the diagonal \\ncvadm, above the diagonal \\cvadmm.}",
+         "\t\\caption{Average distance $\\|\\wh{\\bSigma}_{(i)} - \\wh{\\bSigma}_{(j)}\\|_F$ between solutions from starting matrices $i$ and $j$ over infeasible replications, $p = 400$, $n = 100$, $\\lambda = 0.1$. Below the diagonal \\ncvgt, above the diagonal \\cgt.}",
          "\t\\label{tab:init_pairwise}", "")
 summ <- list()
 for (t in names(types)) {
@@ -42,9 +42,9 @@ for (t in names(types)) {
   out <- c(out, "\t\\noindent", panel_tex(sprintf("%s, Hard", types[[t]]), pans$hard$m), "\t\\hfill",
            panel_tex(sprintf("%s, SCAD", types[[t]]), pans$SCAD$m), "", "\t\\smallskip", "")
   for (ru in names(rules)) summ[[length(summ) + 1]] <- data.frame(structure = types[[t]], rule = rules[[ru]],
-    n_infeasible = pans[[ru]]$n_inf, cv_admm_max = max(pans[[ru]]$m[upper.tri(pans[[ru]]$m)]),
-    ncv_adm_min = min(pans[[ru]]$m[lower.tri(pans[[ru]]$m)]), ncv_adm_max = max(pans[[ru]]$m[lower.tri(pans[[ru]]$m)]),
-    ncv_adm_mean = mean(pans[[ru]]$m[lower.tri(pans[[ru]]$m)]))
+    n_infeasible = pans[[ru]]$n_inf, convexgt_max = max(pans[[ru]]$m[upper.tri(pans[[ru]]$m)]),
+    nonconvexgt_min = min(pans[[ru]]$m[lower.tri(pans[[ru]]$m)]), nonconvexgt_max = max(pans[[ru]]$m[lower.tri(pans[[ru]]$m)]),
+    nonconvexgt_mean = mean(pans[[ru]]$m[lower.tri(pans[[ru]]$m)]))
 }
 out <- c(out[seq_len(length(out) - 3)], "\\end{table}")
 

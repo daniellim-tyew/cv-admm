@@ -48,8 +48,8 @@ out <- c(
   "    \\cline{2-4}\\cline{5-7}",
   sprintf("     & %s & %s \\\\", paste(models, collapse = " & "), paste(models, collapse = " & ")),
   "    \\hline",
-  unlist(lapply(names(starts), function(s) row_tex(paste0("\\ncvadm, ", starts[[s]]), "NCV-ADM", s))),
-  row_tex("\\cvadmm, any start", "CV-ADMM", "default"),
+  unlist(lapply(names(starts), function(s) row_tex(paste0("\\ncvgt, ", starts[[s]]), "NonconvexGT+", s))),
+  row_tex("\\cgt, any start", "ConvexGT+", "default"),
   "    \\hline",
   "  \\end{tabular*}",
   "\\end{table}"

@@ -2,11 +2,11 @@
 	\centering
 	\footnotesize
 	\renewcommand{\arraystretch}{0.8}
-	\setlength{\tabcolsep}{2.5pt}
+	\setlength{\tabcolsep}{1.5pt}
 	\setlength{\aboverulesep}{0.2ex}
 	\setlength{\belowrulesep}{0.3ex}
 	\makeatletter\long\def\@makecaption#1#2{\vskip\abovecaptionskip\sbox\@tempboxa{\footnotesize #1: #2}\ifdim\wd\@tempboxa>\hsize{\footnotesize #1: #2}\par\else\global\@minipagefalse\hb@xt@\hsize{\hfil\box\@tempboxa\hfil}\fi\vskip\belowcaptionskip}\makeatother
-	\caption{$\|\wh{\bSigma}_{(i)} - \wh{\bSigma}_{(j)}\|_F$, $p = 400$, $n = 100$, $\lambda = 0.1$. Below the diagonal \ncvadm, above the diagonal \cvadmm.}
+	\caption{Average distance $\|\wh{\bSigma}_{(i)} - \wh{\bSigma}_{(j)}\|_F$ between solutions from starting matrices $i$ and $j$ over infeasible replications, $p = 400$, $n = 100$, $\lambda = 0.1$. Below the diagonal \ncvgt, above the diagonal \cgt.}
 	\label{tab:init_pairwise}
 
 	\noindent

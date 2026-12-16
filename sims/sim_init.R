@@ -1,4 +1,4 @@
-source("R/thresholding.R"); source("R/cv_admm.R"); source("R/ncv_adm.R"); source("R/sim_setup.R")
+source("R/thresholding.R"); source("R/convexgt.R"); source("R/nonconvexgt.R"); source("R/sim_setup.R")
 
 args <- commandArgs(trailingOnly = TRUE)
 type <- if (length(args) >= 1) args[1] else "banded"

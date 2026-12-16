@@ -14,7 +14,7 @@ for (r in names(x$fits)) {
   eig <- c(eig, sprintf("$%.3f$", c(th[["eig"]], cv[["eig"]], nc[["eig"]])))
   dist <- c(dist, "--", bold_min(cv[["dist"]], nc[["dist"]], "%.2f"), bold_min(nc[["dist"]], cv[["dist"]], "%.2f"))
 }
-ests <- rep(c("$\\wh{\\bSigma}^{\\mathrm{GT}}_{\\lambda}$", "\\cvadmm", "\\ncvadm"), times = 2)
+ests <- rep(c("$\\wh{\\bSigma}^{\\mathrm{GT}}_{\\lambda}$", "\\cgt", "\\ncvgt"), times = 2)
 
 out <- c(
   "\\begin{table}[H]",

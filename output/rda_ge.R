@@ -2,7 +2,7 @@ library(BDgraph)
 library(ggplot2)
 library(patchwork)
 library(scales)
-source("R/thresholding.R"); source("R/cv_admm.R"); source("R/ncv_adm.R")
+source("R/thresholding.R"); source("R/convexgt.R"); source("R/nonconvexgt.R")
 
 data(geneExpression)
 X <- scale(geneExpression)
@@ -30,11 +30,11 @@ for (r in names(rules)) {
   fn <- thresh_rules[[rules[[r]]]]
   lam <- xval_lambda(fn)
   thr <- fn(S, lam); diag(thr) <- diag(S)
-  cv <- cv_admm(S, thresh = fn, lambda = lam, rho = 1, epsilon = eps, tol = 1e-7, max_iter = 10000)
-  nc <- ncv_adm(S, penalty = rules[[r]], lambda = lam, epsilon = eps, X0 = l1_alm(S, lam, eps))
+  cv <- convexgt(S, thresh = fn, lambda = lam, rho = 1, epsilon = eps, tol = 1e-7, max_iter = 10000)
+  nc <- nonconvexgt(S, penalty = rules[[r]], lambda = lam, epsilon = eps, X0 = l1_alm(S, lam, eps))
   fits[[r]] <- list(lambda = lam, thr = thr, cv = cv, nc = nc)
   ev <- function(A) min(eigen(A, symmetric = TRUE, only.values = TRUE)$values)
-  cat(sprintf("%-4s lambda %.4f | min eigenvalue thresholded %.3f, CV-ADMM %.4f, NCV-ADM %.4f | distance from thresholded CV-ADMM %.2f, NCV-ADM %.2f | iterations CV-ADMM %d, NCV-ADM %d\n",
+  cat(sprintf("%-4s lambda %.4f | min eigenvalue thresholded %.3f, ConvexGT+ %.4f, NonconvexGT+ %.4f | distance from thresholded ConvexGT+ %.2f, NonconvexGT+ %.2f | iterations ConvexGT+ %d, NonconvexGT+ %d\n",
               r, lam, ev(thr), ev(cv), ev(nc), norm(cv - thr, "F"), norm(nc - thr, "F"), attr(cv, "iter"), attr(nc, "iter")))
 }
 dir.create("results", showWarnings = FALSE)
@@ -42,11 +42,11 @@ saveRDS(list(S = S, fits = fits, lambda_grid = lambda_grid, seed = 42), "results
 
 ord <- hclust(as.dist(1 - abs(S)))$order
 mats <- list("Sample covariance" = S,
-             "Thresholded hard" = fits$Hard$thr, "CV-ADMM hard" = fits$Hard$cv, "NCV-ADM hard" = fits$Hard$nc,
-             "Thresholded SCAD" = fits$SCAD$thr, "CV-ADMM SCAD" = fits$SCAD$cv, "NCV-ADM SCAD" = fits$SCAD$nc)
+             "Thresholded hard" = fits$Hard$thr, "ConvexGT+ hard" = fits$Hard$cv, "NonconvexGT+ hard" = fits$Hard$nc,
+             "Thresholded SCAD" = fits$SCAD$thr, "ConvexGT+ SCAD" = fits$SCAD$cv, "NonconvexGT+ SCAD" = fits$SCAD$nc)
 lab_of <- function(nm) {
-  m <- if (startsWith(nm, "NCV-ADM")) "NonconvexGT+" else if (startsWith(nm, "CV-ADMM")) "ConvexGT+" else return(nm)
-  sprintf("<span style='font-family:mono'>%s</span>%s", m, sub("^N?CV-ADMM?", "", nm))
+  m <- if (startsWith(nm, "NonconvexGT+")) "NonconvexGT+" else if (startsWith(nm, "ConvexGT+")) "ConvexGT+" else return(nm)
+  sprintf("<span style='font-family:mono'>%s</span>%s", m, substring(nm, nchar(m) + 1))
 }
 heat <- function(nm) {
   d <- as.data.frame(as.table(mats[[nm]][ord, ord])); names(d) <- c("row", "col", "value")
@@ -77,8 +77,8 @@ eig <- ggplot(eg[eg$k <= 30, ], aes(k, value, color = matrix, linetype = matrix)
   theme(plot.title = element_text(hjust = 0.5, face = "bold", size = 9), legend.key.width = unit(2.4, "lines"),
         legend.text = element_text(size = 10), panel.grid.minor = element_blank())
 
-g <- (heat("Sample covariance") | heat("Thresholded hard") | heat("CV-ADMM hard") | heat("NCV-ADM hard")) /
-     (eig | heat("Thresholded SCAD") | heat("CV-ADMM SCAD") | heat("NCV-ADM SCAD")) +
+g <- (heat("Sample covariance") | heat("Thresholded hard") | heat("ConvexGT+ hard") | heat("NonconvexGT+ hard")) /
+     (eig | heat("Thresholded SCAD") | heat("ConvexGT+ SCAD") | heat("NonconvexGT+ SCAD")) +
   plot_layout(guides = "collect") &
   theme(legend.position = "bottom", legend.box = "horizontal", legend.text = element_text(size = 10))
 g <- g & guides(fill = guide_colorbar(barwidth = unit(12, "lines"), barheight = unit(0.8, "lines")))

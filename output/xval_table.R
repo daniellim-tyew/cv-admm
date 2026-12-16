@@ -27,7 +27,7 @@ out <- c(
   sprintf("     & & %s \\\\", paste(sprintf("\\multicolumn{2}{c}{%s}", names(models)), collapse = " & ")),
   paste0("    ", paste(sprintf("\\cline{%d-%d}", 3 + 2 * (seq_along(models) - 1), 4 + 2 * (seq_along(models) - 1)), collapse = "")),
   sprintf("    $p$, $n$ & Rule & %s \\\\",
-          paste(rep("$\\wh{\\bSigma}^{\\mathrm{GT}}_{\\lambda}$ & \\cvadmm", length(models)), collapse = " & ")),
+          paste(rep("$\\wh{\\bSigma}^{\\mathrm{GT}}_{\\lambda}$ & \\cgt", length(models)), collapse = " & ")),
   "    \\hline"
 )
 

@@ -1,7 +1,7 @@
-# CV-ADMM Algorithm
+# ConvexGT+ Algorithm
 
-cv_admm <- function(S, thresh = soft_thresh, eigen_const = TRUE, lambda, rho = 1,
-                    epsilon = 0.001, tol = 1e-7, max_iter = 1000, init = NULL) {
+convexgt <- function(S, thresh = soft_thresh, eigen_const = TRUE, lambda, rho = 1,
+                     epsilon = 0.001, tol = 1e-7, max_iter = 1000, init = NULL) {
 
   ref <- thresh(S, lambda)
   diag(ref) <- diag(S)
